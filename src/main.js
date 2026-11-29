@@ -259,10 +259,18 @@ form.addEventListener('submit', event => {
     input.focus();
     return;
   }
-  if (save(stored => [...stored, { id: crypto.randomUUID(), name, days: [] }], formError)) {
+  const goal = { id: crypto.randomUUID(), name, days: [] };
+  if (save(stored => [...stored, goal], formError)) {
+    window.addEventListener('popstate', () => {
+      requestAnimationFrame(() => {
+        const card = find(`[data-goal-id="${goal.id}"]`);
+        if (!card) return;
+        card.scrollIntoView({ block: 'nearest' });
+        card.querySelector('.check-in').focus({ preventScroll: true });
+      });
+    }, { once: true });
     sheets.close();
     refreshToday();
-    find('#goals').lastElementChild.querySelector('.check-in').focus();
   }
 });
 

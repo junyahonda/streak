@@ -1,5 +1,6 @@
 import './styles.css';
 import { STORAGE_KEY, calendarDates, checkIn, dayKey, streaks, undoCheckIn } from './model.mjs';
+import { createSheetHistory } from './sheets.mjs';
 
 const icons = {
   mark: '<path d="M4 16 10 10l4 4 6-8M15 6h5v5"/>',
@@ -27,6 +28,7 @@ const form = find('#goal-form');
 const input = find('#goal-name');
 const storageError = find('#storage-error');
 const formError = find('#form-error');
+const sheets = createSheetHistory(window.history, renderSheet);
 let goals = [];
 let today = dayKey(new Date());
 let calendarGoal;
@@ -119,13 +121,7 @@ function renderGoals() {
     const remove = card.querySelector('.delete-goal');
     card.querySelector('h3').textContent = goal.name;
     history.setAttribute('aria-label', `Calendar: ${goal.name}`);
-    history.addEventListener('click', () => {
-      calendarGoal = goal.id;
-      const now = new Date();
-      calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1, 12);
-      renderCalendar();
-      calendarDialog.showModal();
-    });
+    history.addEventListener('click', () => sheets.open({ kind: 'calendar', goalId: goal.id }));
     remove.setAttribute('aria-label', `Delete goal: ${goal.name}`);
     remove.addEventListener('click', () => {
       if (!window.confirm(`Delete “${goal.name}” and all its check-ins?`)) return;
@@ -148,7 +144,7 @@ function renderGoals() {
 function renderCalendar() {
   const goal = goals.find(item => item.id === calendarGoal);
   if (!goal) {
-    calendarDialog.close();
+    sheets.close();
     find('#add-goal').focus();
     return;
   }
@@ -203,16 +199,50 @@ function refreshToday() {
   }
 }
 
-function openGoalForm() {
-  form.reset();
-  showError(formError, '');
-  goalDialog.showModal();
+function renderSheet(sheet) {
+  if (sheet?.kind === 'goal') {
+    if (calendarDialog.open) calendarDialog.close();
+    if (!goalDialog.open) {
+      form.reset();
+      showError(formError, '');
+      goalDialog.showModal();
+    }
+    return;
+  }
+  if (sheet?.kind === 'calendar' && goals.some(goal => goal.id === sheet.goalId)) {
+    if (goalDialog.open) goalDialog.close();
+    if (calendarDialog.open && calendarGoal === sheet.goalId) return;
+    calendarGoal = sheet.goalId;
+    const now = new Date();
+    calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1, 12);
+    renderCalendar();
+    if (!calendarDialog.open) calendarDialog.showModal();
+    return;
+  }
+  if (goalDialog.open) goalDialog.close();
+  if (calendarDialog.open) calendarDialog.close();
+  return false;
 }
 
-find('#add-goal').addEventListener('click', openGoalForm);
-find('#first-goal').addEventListener('click', openGoalForm);
+for (const selector of ['#add-goal', '#first-goal']) {
+  find(selector).addEventListener('click', () => sheets.open({ kind: 'goal' }));
+}
 for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
+  button.addEventListener('click', sheets.close);
+}
+for (const dialog of [goalDialog, calendarDialog]) {
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    sheets.close();
+  });
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', event => {
+    pressedBackdrop = event.target === dialog;
+  });
+  dialog.addEventListener('click', event => {
+    if (pressedBackdrop && event.target === dialog) sheets.close();
+    pressedBackdrop = false;
+  });
 }
 for (const [selector, offset] of [['#prev-month', -1], ['#next-month', 1]]) {
   find(selector).addEventListener('click', () => {
@@ -230,7 +260,7 @@ form.addEventListener('submit', event => {
     return;
   }
   if (save(stored => [...stored, { id: crypto.randomUUID(), name, days: [] }], formError)) {
-    goalDialog.close();
+    sheets.close();
     refreshToday();
     find('#goals').lastElementChild.querySelector('.check-in').focus();
   }
@@ -239,12 +269,17 @@ form.addEventListener('submit', event => {
 drawIcons(document);
 renderDate(new Date());
 loadGoals();
+sheets.sync();
+window.addEventListener('popstate', sheets.sync);
 window.addEventListener('storage', event => {
   if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) loadGoals();
 });
 document.addEventListener('visibilitychange', refreshToday);
 window.addEventListener('focus', refreshToday);
 window.setInterval(refreshToday, 1000 * 15);
+window.visualViewport?.addEventListener('resize', () => {
+  if (goalDialog.open && document.activeElement === input) input.scrollIntoView({ block: 'nearest' });
+});
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

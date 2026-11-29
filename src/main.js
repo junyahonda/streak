@@ -18,9 +18,9 @@ const icons = {
 };
 
 const find = selector => document.querySelector(selector);
-const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-const monthLabel = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
-const fullDate = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+const dateLabel = new Intl.DateTimeFormat(undefined, { calendar: 'gregory', weekday: 'short', month: 'short', day: 'numeric' });
+const monthLabel = new Intl.DateTimeFormat(undefined, { calendar: 'gregory', month: 'long', year: 'numeric' });
+const fullDate = new Intl.DateTimeFormat(undefined, { calendar: 'gregory', month: 'long', day: 'numeric', year: 'numeric' });
 const goalDialog = find('#goal-dialog');
 const calendarDialog = find('#calendar-dialog');
 const form = find('#goal-form');

@@ -1,0 +1,14 @@
+{
+  "name": "streak",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build --base=./ && node build.mjs",
+    "start": "vite preview --host 0.0.0.0 --port 3000",
+    "test": "node --test src/*.test.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "vite": "^6.4.1" }
+}

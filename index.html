@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f8f6ed">
+    <meta name="description" content="A private, one-tap habit tracker for your New Year’s resolutions.">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <title>Streak — A year of little wins</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true" data-icon="mark"></span>streak<span class="brand-period">.</span></a>
+        <time id="today" class="date"></time>
+      </header>
+      <section class="hero" aria-labelledby="hero-title">
+        <svg class="hero-art" viewBox="0 0 200 235" fill="none" aria-hidden="true">
+          <path d="M195 230C195 164 141 110 75 110M195 213C195 147 141 93 75 93M195 196C195 130 141 76 75 76M195 179C195 113 141 59 75 59M195 162C195 96 141 42 75 42" stroke="#84a188" stroke-opacity=".54"/>
+          <circle cx="137" cy="88" r="25" fill="#f3cf75"/>
+          <path d="M121 147c33 0 57 23 57 46M104 147c33 0 57 23 57 46M87 147c33 0 57 23 57 46" stroke="#84a188" stroke-opacity=".54"/>
+          <path d="M155 29h14m-7-7v14M89 126h10m-5-5v10" stroke="#e6cf9c" stroke-linecap="round"/>
+        </svg>
+        <p class="eyebrow hero-label"><span data-icon="spark"></span> New Year’s resolutions</p>
+        <h1 id="hero-title">A year of<br>little wins<span>.</span></h1>
+        <p class="hero-copy">Big changes start with one small thing today.</p>
+      </section>
+      <section class="goals" aria-labelledby="goals-title">
+        <div class="section-heading">
+          <div class="section-title">
+            <p class="eyebrow">THE DAILY PRACTICE</p>
+            <h2 id="goals-title">Your goals</h2>
+          </div>
+          <button type="button" class="primary add-button" id="add-goal"><span data-icon="plus"></span>Add goal</button>
+        </div>
+        <p class="progress" id="progress" role="status" hidden></p>
+        <p class="error" id="storage-error" role="alert" hidden></p>
+        <div class="empty" id="empty">
+          <span class="empty-icon" data-icon="seed"></span>
+          <h3>Start with one small thing</h3>
+          <p>Read a few pages, take a walk, or pick any habit you want to make stick.</p>
+          <button class="text-button" id="first-goal" type="button">Add your first goal <span data-icon="right"></span></button>
+        </div>
+        <div id="goals" class="goal-list"></div>
+      </section>
+      <footer><span data-icon="lock"></span> Private by design. Your goals stay on this device.</footer>
+    </main>
+
+    <dialog id="goal-dialog" aria-labelledby="new-goal-title">
+      <div class="dialog-body">
+        <div class="dialog-heading">
+          <span class="dialog-mark" data-icon="seed"></span>
+          <button type="button" class="icon-button" data-close aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+        <p class="eyebrow">A FRESH START</p>
+        <h2 id="new-goal-title">New goal</h2>
+        <p class="dialog-copy">Pick something small enough to do every day.</p>
+        <form id="goal-form">
+          <label for="goal-name">Goal name</label>
+          <input name="goal" id="goal-name" placeholder="e.g. Read 10 pages" maxlength="80" required autofocus>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <button class="primary wide" type="submit"><span data-icon="plus"></span>Add goal</button>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+      <div class="dialog-body">
+        <div class="dialog-heading">
+          <span class="dialog-mark" data-icon="calendar"></span>
+          <button type="button" class="icon-button" data-close aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+        <p class="eyebrow">CHECK-IN HISTORY</p>
+        <h2 id="calendar-title"></h2>
+        <div class="month-navigation">
+          <button type="button" class="icon-button" id="prev-month" aria-label="Previous month"><span data-icon="left"></span></button>
+          <h3 id="month-label" aria-live="polite"></h3>
+          <button type="button" class="icon-button" id="next-month" aria-label="Next month"><span data-icon="right"></span></button>
+        </div>
+        <table class="calendar" aria-labelledby="month-label">
+          <thead><tr>
+            <th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th><th scope="col" abbr="Sunday">S</th>
+          </tr></thead>
+          <tbody id="calendar-days"></tbody>
+        </table>
+        <div class="legend"><span><i class="legend-checked"></i> Checked in</span><span><i class="legend-today"></i> Today</span></div>
+      </div>
+    </dialog>
+
+    <template id="goal-card">
+      <article class="goal-card">
+        <div class="goal-header">
+          <span class="goal-icon" data-icon="seed"></span>
+          <h3></h3>
+          <button class="icon-button history" type="button"><span data-icon="calendar"></span></button>
+        </div>
+        <dl class="goal-stats">
+          <div><dt><span data-icon="flame"></span> Current streak</dt><dd><strong data-current></strong> <span data-current-unit></span></dd></div>
+          <div><dt><span data-icon="trophy"></span> Best streak</dt><dd><strong data-best></strong> <span data-best-unit></span></dd></div>
+        </dl>
+        <button class="primary wide check-in" type="button"><span data-icon="check"></span><span data-check-label></span></button>
+      </article>
+    </template>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

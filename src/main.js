@@ -285,9 +285,34 @@ window.addEventListener('storage', event => {
 document.addEventListener('visibilitychange', refreshToday);
 window.addEventListener('focus', refreshToday);
 window.setInterval(refreshToday, 1000 * 15);
-window.visualViewport?.addEventListener('resize', () => {
-  if (goalDialog.open && document.activeElement === input) input.scrollIntoView({ block: 'nearest' });
-});
+
+const viewport = window.visualViewport;
+if (viewport) {
+  const landscapePhone = window.matchMedia('(min-width: 540px) and (pointer: coarse)');
+  const inputFocused = () => document.activeElement === input;
+  const syncKeyboardRow = () => {
+    const pinned = goalDialog.classList.contains('keyboard-row');
+    const compact = goalDialog.open && (inputFocused() || pinned) && landscapePhone.matches && viewport.height <= 150;
+    goalDialog.classList.toggle('keyboard-row', compact);
+    if (compact) {
+      goalDialog.style.setProperty('--keyboard-top', `${viewport.offsetTop}px`);
+      goalDialog.style.setProperty('--keyboard-left', `${viewport.offsetLeft}px`);
+      goalDialog.style.setProperty('--keyboard-height', `${viewport.height}px`);
+      goalDialog.style.setProperty('--keyboard-width', `${viewport.width}px`);
+    }
+    return compact;
+  };
+
+  input.addEventListener('focus', syncKeyboardRow);
+  goalDialog.addEventListener('close', syncKeyboardRow);
+  viewport.addEventListener('scroll', syncKeyboardRow);
+  viewport.addEventListener('resize', () => {
+    if (!syncKeyboardRow() && goalDialog.open && inputFocused()) input.scrollIntoView({ block: 'nearest' });
+  });
+  form.querySelector('[type="submit"]').addEventListener('pointerdown', event => {
+    if (goalDialog.classList.contains('keyboard-row') && inputFocused()) event.preventDefault();
+  });
+}
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

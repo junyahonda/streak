@@ -28,21 +28,28 @@ const input = find('#goal-name');
 const storageError = find('#storage-error');
 const formError = find('#form-error');
 let goals = [];
-let canReadStorage = true;
 let today = dayKey(new Date());
 let calendarGoal;
 let calendarMonth;
 
-try {
+function readGoals() {
   const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
   if (!Array.isArray(stored) || stored.some(goal =>
     typeof goal?.id !== 'string' || typeof goal.name !== 'string' || !Array.isArray(goal.days))) {
     throw new Error('Invalid saved goals');
   }
-  goals = stored;
-} catch {
-  canReadStorage = false;
-  showError(storageError, 'Your saved goals couldn’t be read. Check that Chrome allows storage for this site.');
+  return stored;
+}
+
+function loadGoals() {
+  try {
+    goals = readGoals();
+  } catch {
+    showError(storageError, 'Your saved goals couldn’t be read. Check that Chrome allows storage for this site.');
+    return;
+  }
+  showError(storageError, '');
+  renderGoals();
 }
 
 function showError(element, message) {
@@ -50,16 +57,19 @@ function showError(element, message) {
   element.hidden = !message;
 }
 
-function save(next, error) {
+function save(mutate, error) {
+  let next;
   try {
-    if (!canReadStorage) throw new Error('Saved goals unavailable');
+    next = mutate(readGoals());
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     showError(error, 'Couldn’t save on this device. Check your browser storage and try again.');
     return false;
   }
   showError(error, '');
+  showError(storageError, '');
   goals = next;
+  renderGoals();
   return true;
 }
 
@@ -95,10 +105,16 @@ function updateProgress() {
 function renderGoals() {
   find('#empty').hidden = Boolean(goals.length);
   const list = find('#goals');
+  const active = document.activeElement;
+  const focusedCard = active?.closest('[data-goal-id]');
+  const focusedButton = ['.history', '.delete-goal', '.check-in'].find(selector => active?.matches(selector));
+  let nextFocus;
   list.replaceChildren();
   for (const goal of goals) {
     const fragment = find('#goal-card').content.cloneNode(true);
     const card = fragment.firstElementChild;
+    card.dataset.goalId = goal.id;
+    if (goal.id === focusedCard?.dataset.goalId && focusedButton) nextFocus = card.querySelector(focusedButton);
     const history = card.querySelector('.history');
     const remove = card.querySelector('.delete-goal');
     card.querySelector('h3').textContent = goal.name;
@@ -113,31 +129,29 @@ function renderGoals() {
     remove.setAttribute('aria-label', `Delete goal: ${goal.name}`);
     remove.addEventListener('click', () => {
       if (!window.confirm(`Delete “${goal.name}” and all its check-ins?`)) return;
-      if (!save(goals.filter(item => item.id !== goal.id), storageError)) return;
-      const neighbor = card.nextElementSibling ?? card.previousElementSibling;
-      card.remove();
-      find('#empty').hidden = Boolean(goals.length);
-      updateProgress();
-      (neighbor?.querySelector('.delete-goal') ?? find('#add-goal')).focus();
+      save(stored => stored.filter(item => item.id !== goal.id), storageError);
     });
     card.querySelector('.check-in').addEventListener('click', () => {
       refreshToday();
-      const latest = goals.find(item => item.id === goal.id);
-      const next = latest.days.includes(today) ? undoCheckIn(latest, today) : checkIn(latest, today);
-      if (save(goals.map(item => item === latest ? next : item), storageError)) {
-        updateCard(card, next);
-        updateProgress();
-      }
+      const mutate = card.querySelector('.check-in').classList.contains('is-checked') ? undoCheckIn : checkIn;
+      save(stored => stored.map(item => item.id === goal.id ? mutate(item, today) : item), storageError);
     });
     drawIcons(fragment);
     updateCard(card, goal);
     list.append(fragment);
   }
   updateProgress();
+  if (focusedCard) (nextFocus ?? find('#add-goal')).focus();
+  if (calendarDialog.open) renderCalendar();
 }
 
 function renderCalendar() {
   const goal = goals.find(item => item.id === calendarGoal);
+  if (!goal) {
+    calendarDialog.close();
+    find('#add-goal').focus();
+    return;
+  }
   const year = calendarMonth.getFullYear();
   const month = calendarMonth.getMonth();
   const dates = calendarDates(year, month);
@@ -215,17 +229,19 @@ form.addEventListener('submit', event => {
     input.focus();
     return;
   }
-  if (save([...goals, { id: crypto.randomUUID(), name, days: [] }], formError)) {
+  if (save(stored => [...stored, { id: crypto.randomUUID(), name, days: [] }], formError)) {
     goalDialog.close();
     refreshToday();
-    renderGoals();
     find('#goals').lastElementChild.querySelector('.check-in').focus();
   }
 });
 
 drawIcons(document);
 renderDate(new Date());
-renderGoals();
+loadGoals();
+window.addEventListener('storage', event => {
+  if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) loadGoals();
+});
 document.addEventListener('visibilitychange', refreshToday);
 window.addEventListener('focus', refreshToday);
 window.setInterval(refreshToday, 1000 * 15);

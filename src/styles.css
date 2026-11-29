@@ -1,8 +1,10 @@
 :root {
-  color: #1f3026;
-  background: #f8f6ed;
+  color-scheme: light dark;
+  color: var(--ink);
+  background: var(--paper);
   font: 16px/1.5 system-ui, sans-serif;
   font-synthesis: none;
+  --ink: #1f3026;
   --paper: #f8f6ed;
   --card: #fffdf6;
   --forest: #234c38;
@@ -80,7 +82,7 @@ footer { display: flex; align-items: center; justify-content: center; gap: 6px; 
 .check-in.is-checked:active { background: #d1dfc7; }
 .undo-hint { font-size: .75rem; font-weight: 620; }
 
-dialog { box-sizing: border-box; width: min(100%, 512px); max-width: 100%; max-height: calc(100% - 16px); margin: auto auto 0; padding: 0; border: 1px solid var(--line); border-radius: 24px 24px 0 0; background: var(--card); color: inherit; }
+dialog { box-sizing: border-box; width: min(100%, 512px); max-width: 100%; max-height: calc(100% - 16px); max-height: calc(100dvh - 16px); margin: auto auto 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 24px 24px 0 0; background: var(--card); color: inherit; }
 dialog::backdrop { background: #172b22a1; }
 .dialog-body { padding: 19px 20px max(20px, env(safe-area-inset-bottom)); }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -119,4 +121,49 @@ input::placeholder { color: #657466; }
   .hero-art { width: 235px; height: 275px; right: -15px; bottom: -23px; }
   .hero-copy { max-width: 275px; }
   dialog { max-width: calc(100% - 32px); margin: auto; border-radius: 24px; }
+}
+
+@media (max-height: 500px) and (min-width: 540px) {
+  #goal-dialog .dialog-body { position: relative; padding: 9px 16px; }
+  #goal-dialog .dialog-heading { position: absolute; inset-block-start: 3px; inset-inline-end: 8px; margin: 0; }
+  #goal-dialog :is(.dialog-mark, .eyebrow, .dialog-copy) { display: none; }
+  #goal-dialog h2 { min-height: 30px; margin: 0 48px 3px 0; font-size: 1.45rem; }
+  #goal-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  #goal-form :is(label, .error) { grid-column: 1 / -1; margin: 0; }
+  #goal-form input { min-height: 46px; margin: 0; }
+  #goal-form button { padding-inline: 12px; white-space: nowrap; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #edf3e9;
+    --paper: #131e18;
+    --card: #1c2b23;
+    --forest: #316745;
+    --muted: #b6c5b8;
+    --line: #405348;
+    --mint: #2b4235;
+    --accent: #b5dbb5;
+    --tile: #26382d;
+    --checked-border: #527357;
+  }
+
+  :focus-visible { outline-color: #a3c59c; }
+  .brand, .goal-stats strong { color: var(--ink); }
+  .brand-period { color: var(--accent); }
+  .hero { border: 1px solid var(--line); }
+  .primary:active { background: #285639; }
+  .empty { border-color: #536b59; background: var(--card); }
+  .empty-icon, .dialog-mark, .goal-icon, .text-button, .icon-button { color: var(--accent); }
+  .delete-goal { color: #f0aaa0; }
+  .delete-goal:active { background: #4c302d; }
+  .goal-stats > div, .calendar time { background: var(--tile); }
+  .goal-stats dt [data-icon] { color: #f0cd80; }
+  .check-in.is-checked { border-color: var(--checked-border); color: var(--accent); }
+  .check-in.is-checked:active { background: #3b5543; }
+  dialog::backdrop { background: #040b08bf; }
+  input { border-color: #64796b; background: #17241d; }
+  input::placeholder, .calendar .future { color: #a4b4a8; }
+  .error { color: #f0aaa0; }
+  .calendar .is-today, .legend-today { border-color: #a3c59c; }
 }

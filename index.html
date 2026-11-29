@@ -95,12 +95,13 @@
           <span class="goal-icon" data-icon="seed"></span>
           <h3></h3>
           <button class="icon-button history" type="button"><span data-icon="calendar"></span></button>
+          <button class="icon-button delete-goal" type="button"><span data-icon="trash"></span></button>
         </div>
         <dl class="goal-stats">
           <div><dt><span data-icon="flame"></span> Current streak</dt><dd><strong data-current></strong> <span data-current-unit></span></dd></div>
           <div><dt><span data-icon="trophy"></span> Best streak</dt><dd><strong data-best></strong> <span data-best-unit></span></dd></div>
         </dl>
-        <button class="primary wide check-in" type="button"><span data-icon="check"></span><span data-check-label></span></button>
+        <button class="primary wide check-in" type="button"><span data-icon="check"></span><span data-check-label></span><small class="undo-hint" hidden>· Tap to undo</small></button>
       </article>
     </template>
     <script type="module" src="./src/main.js"></script>

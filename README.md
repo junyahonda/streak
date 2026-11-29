@@ -1,6 +1,6 @@
 # Streak
 
-A phone-first habit tracker for New Year’s resolutions. Add a goal, check it in once per local calendar day, and see its current and best streaks. Open a goal’s calendar to browse past check-ins. A current streak can include yesterday until today is over, so it doesn't reset before you have a chance to check in.
+A phone-first habit tracker for New Year’s resolutions. Add a goal, check it in once per local calendar day, and see its current and best streaks. Tap “Checked in today” again to undo a check-in, or use the trash button to delete a goal and its history after confirming. Open a goal’s calendar to browse past check-ins. A current streak can include yesterday until today is over, so it doesn't reset before you have a chance to check in.
 
 No accounts or server-side storage. Check-ins live in this browser’s local storage and aren't synced to other devices. Clearing site data also clears your goals. The production app can be installed through Chrome and can run offline once its files have been saved.
 

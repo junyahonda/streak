@@ -19,7 +19,7 @@ body { margin: 0; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:disabled, button[aria-disabled="true"] { cursor: default; }
+button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid #5e775f; outline-offset: 4px; }
 [data-icon] { display: inline-flex; flex: none; align-items: center; justify-content: center; }
 [data-icon] svg { width: 1em; height: 1em; }
@@ -47,7 +47,7 @@ h1 span { color: #f3cf75; }
 h2 { font: 400 2.15rem/1.06 var(--serif); letter-spacing: -.05em; }
 .section-heading h2 { margin-top: 5px; }
 .primary { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: 12px; color: #fffdf1; background: var(--forest); font-size: .88rem; font-weight: 760; }
-.primary:active:not([aria-disabled="true"]) { background: #132f23; }
+.primary:active { background: #132f23; }
 .add-button { padding: 0 12px; white-space: nowrap; }
 .wide { width: 100%; }
 .progress { color: var(--muted); font-size: .81rem; margin: -5px 0 12px; }
@@ -62,19 +62,23 @@ footer { display: flex; align-items: center; justify-content: center; gap: 6px; 
 
 .goal-list { display: grid; gap: 12px; }
 .goal-card { min-width: 0; border: 1px solid var(--line); border-radius: 19px; padding: 14px; background: var(--card); box-shadow: 0 3px 10px #183d2a08; }
-.goal-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+.goal-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 9px; }
 .goal-header h3 { overflow-wrap: anywhere; font: 400 1.4rem/1.16 var(--serif); letter-spacing: -.035em; }
 .goal-icon { width: 36px; height: 36px; font-size: 19px; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--forest); font-size: 19px; }
 .icon-button:active { background: var(--mint); }
 .icon-button:disabled { opacity: .38; }
+.delete-goal { color: #914039; }
+.delete-goal:active { background: #f8e7df; }
 .goal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 11px 0; }
 .goal-stats > div { border-radius: 10px; padding: 9px 8px; background: #f3f4e9; }
 .goal-stats dt { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .72rem; font-weight: 680; }
 .goal-stats dt [data-icon] { color: #795817; font-size: .92rem; }
 .goal-stats dd { color: var(--muted); font-size: .75rem; line-height: 1.15; }
 .goal-stats strong { color: var(--pine); font: 400 1.65rem/1.25 var(--serif); }
-.check-in[aria-disabled="true"] { border-color: #d1dfc7; background: var(--mint); color: var(--forest); }
+.check-in.is-checked { border-color: #d1dfc7; background: var(--mint); color: var(--forest); }
+.check-in.is-checked:active { background: #d1dfc7; }
+.undo-hint { font-size: .75rem; font-weight: 620; }
 
 dialog { box-sizing: border-box; width: min(100%, 512px); max-width: 100%; max-height: calc(100% - 16px); margin: auto auto 0; padding: 0; border: 1px solid var(--line); border-radius: 24px 24px 0 0; background: var(--card); color: inherit; }
 dialog::backdrop { background: #172b22a1; }

@@ -14,6 +14,10 @@ export function checkIn(goal, today) {
   return goal.days.includes(today) ? goal : { ...goal, days: [...goal.days, today] };
 }
 
+export function undoCheckIn(goal, today) {
+  return { ...goal, days: goal.days.filter(day => day !== today) };
+}
+
 export function streaks(days, today) {
   const sorted = [...new Set(days)].filter(day => day <= today).sort();
   let previous;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarDates, checkIn, dayKey, offsetDay, streaks } from './model.mjs';
+import { calendarDates, checkIn, dayKey, offsetDay, streaks, undoCheckIn } from './model.mjs';
 
 test('days use local dates and roll across years and leap days', () => {
   assert.equal(dayKey(new Date(2025, 0, 1, 0, 1)), '2025-01-01');
@@ -15,6 +15,15 @@ test('a goal can be checked in only once per day', () => {
   assert.deepEqual(initial.days, []);
   assert.deepEqual(checked.days, ['2025-01-01']);
   assert.equal(checkIn(checked, '2025-01-01'), checked);
+});
+
+test('undo removes only today and recalculates current and best streaks', () => {
+  const goal = { name: 'Read', days: ['2024-12-30', '2024-12-31', '2025-01-01'] };
+  const undone = undoCheckIn(goal, '2025-01-01');
+  assert.deepEqual(undone.days, ['2024-12-30', '2024-12-31']);
+  assert.deepEqual(streaks(undone.days, '2025-01-01'), { current: 2, best: 2 });
+  assert.deepEqual(checkIn(undone, '2025-01-01'), goal);
+  assert.equal(goal.days.length, 3);
 });
 
 test('a current streak survives until the day after a missed day', () => {

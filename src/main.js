@@ -1,5 +1,5 @@
 import './styles.css';
-import { STORAGE_KEY, calendarDates, checkIn, dayKey, streaks } from './model.mjs';
+import { STORAGE_KEY, calendarDates, checkIn, dayKey, streaks, undoCheckIn } from './model.mjs';
 
 const icons = {
   mark: '<path d="M4 16 10 10l4 4 6-8M15 6h5v5"/>',
@@ -11,6 +11,7 @@ const icons = {
   right: '<path d="m9 6 6 6-6 6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5h1m4 0h1"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   flame: '<path d="M12 22a7 7 0 0 0 7-7c0-4-2-7-5-10 0 3-1 4-2 5-1-3-2-5-4-8 0 6-3 8-3 13a7 7 0 0 0 7 7Z"/>',
   trophy: '<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 2h8"/>',
@@ -78,7 +79,10 @@ function updateCard(card, goal) {
   card.querySelector('[data-best-unit]').textContent = best === 1 ? 'day' : 'days';
   card.querySelector('[data-check-label]').textContent = checked ? 'Checked in today' : 'Check in today';
   button.setAttribute('aria-label', `${checked ? 'Checked in today' : 'Check in today'}: ${goal.name}`);
-  button.setAttribute('aria-disabled', String(checked));
+  button.classList.toggle('is-checked', checked);
+  button.querySelector('.undo-hint').hidden = !checked;
+  if (checked) button.setAttribute('aria-description', 'Activate again to undo');
+  else button.removeAttribute('aria-description');
 }
 
 function updateProgress() {
@@ -96,6 +100,7 @@ function renderGoals() {
     const fragment = find('#goal-card').content.cloneNode(true);
     const card = fragment.firstElementChild;
     const history = card.querySelector('.history');
+    const remove = card.querySelector('.delete-goal');
     card.querySelector('h3').textContent = goal.name;
     history.setAttribute('aria-label', `Calendar: ${goal.name}`);
     history.addEventListener('click', () => {
@@ -105,13 +110,22 @@ function renderGoals() {
       renderCalendar();
       calendarDialog.showModal();
     });
+    remove.setAttribute('aria-label', `Delete goal: ${goal.name}`);
+    remove.addEventListener('click', () => {
+      if (!window.confirm(`Delete “${goal.name}” and all its check-ins?`)) return;
+      if (!save(goals.filter(item => item.id !== goal.id), storageError)) return;
+      const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+      card.remove();
+      find('#empty').hidden = Boolean(goals.length);
+      updateProgress();
+      (neighbor?.querySelector('.delete-goal') ?? find('#add-goal')).focus();
+    });
     card.querySelector('.check-in').addEventListener('click', () => {
       refreshToday();
       const latest = goals.find(item => item.id === goal.id);
-      const next = checkIn(latest, today);
-      if (next !== latest && save(goals.map(item => item === latest ? next : item), storageError)) {
-        const liveCard = list.children[goals.indexOf(next)];
-        updateCard(liveCard, next);
+      const next = latest.days.includes(today) ? undoCheckIn(latest, today) : checkIn(latest, today);
+      if (save(goals.map(item => item === latest ? next : item), storageError)) {
+        updateCard(card, next);
         updateProgress();
       }
     });
